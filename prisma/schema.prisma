@@ -644,3 +644,21 @@ model CallSession {
 
   @@index([shopId, createdAt])
 }
+
+// One row per uninstall email we send. Not linked to Shop on purpose: it must
+// survive Shopify's shop/redact (which deletes the Shop row); at that point
+// the email and store domain are blanked and only the answer is kept.
+model UninstallFeedback {
+  id          String    @id @default(cuid())
+  token       String    @unique // unguessable; it is the only credential on the feedback page
+  shopDomain  String
+  email       String?
+  firstName   String?
+  emailSentAt DateTime?
+  reason      String?
+  comment     String?
+  submittedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([shopDomain])
+}

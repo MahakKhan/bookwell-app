@@ -39,3 +39,43 @@ describe("founder emails", () => {
     expect(ph.html).toContain("{{your_name}}");
   });
 });
+
+import { EXIT_REASONS, feedbackUrl, isExitReason, uninstallEmail } from "../app/models/email-templates";
+import { parseFeedbackForm } from "../app/models/exit-feedback.server";
+
+describe("uninstall feedback", () => {
+  const m = uninstallEmail({ ...base, token: "tok_123-abc" });
+
+  it("has one-click link per reason, pointing at the feedback page with the token", () => {
+    for (const r of EXIT_REASONS) {
+      expect(m.html).toContain(`https://bookwell-app.onrender.com/feedback/tok_123-abc?r=${r.key}`);
+      expect(m.text).toContain(`${r.label}: https://bookwell-app.onrender.com/feedback/tok_123-abc?r=${r.key}`);
+    }
+    expect(feedbackUrl("https://x.test/", "t")).toBe("https://x.test/feedback/t");
+  });
+
+  it("asks why, invites a reply, and does not promise marketing or use the install footer", () => {
+    expect(m.subject).toMatch(/what went wrong/i);
+    expect(m.html).toContain("Prefer to reply?");
+    expect(m.html).toContain("one-time email");
+    expect(m.html).not.toContain("installed Bookwell from the Shopify App Store");
+  });
+
+  it("validates the submitted form: known reason only, comment trimmed and capped", () => {
+    expect(isExitReason("bug")).toBe(true);
+    expect(isExitReason("<script>")).toBe(false);
+    const f = new FormData();
+    f.set("reason", "bug");
+    f.set("comment", "  " + "x".repeat(3000) + "  ");
+    const ok = parseFeedbackForm(f)!;
+    expect(ok.reason).toBe("bug");
+    expect(ok.comment!.length).toBe(2000);
+    const bad = new FormData();
+    bad.set("reason", "nope");
+    expect(parseFeedbackForm(bad)).toBeNull();
+    const empty = new FormData();
+    empty.set("reason", "other");
+    empty.set("comment", "   ");
+    expect(parseFeedbackForm(empty)!.comment).toBeNull();
+  });
+});

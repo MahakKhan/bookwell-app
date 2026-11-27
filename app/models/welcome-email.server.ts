@@ -1,42 +1,14 @@
 import type { Shop } from "@prisma/client";
-import nodemailer from "nodemailer";
 import prisma from "../db.server";
 import { adminAppUrl, welcomeEmail, type EmailInput } from "./email-templates";
+import { founderIdentity, founderMailConfigured, sendFounderMail } from "./founder-mail.server";
 
 // Sends the developer's own welcome email to a store owner right after the
 // app is installed. This is separate from notify.server.ts, which sends
-// *merchant* emails to *their customers* with the merchant's own Resend key.
-//
-// Switched on by env vars (nothing is sent until the first three are set):
-//   FOUNDER_SMTP_USER   the Gmail / mailbox address, e.g. bookwellapp.support@gmail.com
-//   FOUNDER_SMTP_PASS   a Google "App password" (NOT the Gmail login password)
-//   FOUNDER_FROM        e.g.  Mahak from Bookwell <bookwellapp.support@gmail.com>
-//   FOUNDER_SMTP_HOST   default smtp.gmail.com   (FOUNDER_SMTP_PORT default 465)
-//   FOUNDER_NAME        signature name (default "the Bookwell team")
-//   FOUNDER_REPLY_TO    where replies go (default SUPPORT_EMAIL, then the SMTP user)
-//   FOUNDER_BCC         optional: get a copy of every welcome email
-//   POSTAL_ADDRESS      optional: footer address line
+// *merchant* emails to *their customers* with the merchant's own key.
+// Configuration (FOUNDER_* env vars) lives in founder-mail.server.ts.
 
 type Admin = { graphql: (q: string, opts?: { variables?: Record<string, unknown> }) => Promise<Response> };
-
-const replyTo = () => process.env.FOUNDER_REPLY_TO || process.env.SUPPORT_EMAIL || process.env.FOUNDER_SMTP_USER || "";
-
-export function founderMailConfigured() {
-  return Boolean(process.env.FOUNDER_SMTP_USER && process.env.FOUNDER_SMTP_PASS && process.env.FOUNDER_FROM);
-}
-
-let transport: nodemailer.Transporter | null = null;
-function getTransport() {
-  transport ??= nodemailer.createTransport({
-    host: process.env.FOUNDER_SMTP_HOST || "smtp.gmail.com",
-    port: Number(process.env.FOUNDER_SMTP_PORT || 465),
-    secure: Number(process.env.FOUNDER_SMTP_PORT || 465) === 465,
-    auth: { user: process.env.FOUNDER_SMTP_USER, pass: process.env.FOUNDER_SMTP_PASS },
-    connectionTimeout: 15_000,
-    socketTimeout: 20_000,
-  });
-  return transport;
-}
 
 async function readOwner(admin: Admin) {
   // shopOwnerName is a nice-to-have; if Shopify rejects it, retry without so
@@ -78,21 +50,10 @@ export async function sendWelcomeOnce(admin: Admin, shop: Shop) {
       firstName: first && /^[\p{L}'’-]{2,30}$/u.test(first) ? first : null,
       shopName: owner?.name || shop.shopDomain,
       appUrl: adminAppUrl(shop.shopDomain),
-      assetBase: process.env.SHOPIFY_APP_URL || "https://bookwell-app.onrender.com",
-      founderName: process.env.FOUNDER_NAME || "the Bookwell team",
-      supportEmail: replyTo(),
-      address: process.env.POSTAL_ADDRESS || undefined,
+      ...founderIdentity(),
     };
     const mail = welcomeEmail(input);
-    await getTransport().sendMail({
-      from: process.env.FOUNDER_FROM,
-      to,
-      ...(process.env.FOUNDER_BCC ? { bcc: process.env.FOUNDER_BCC } : {}),
-      replyTo: replyTo(),
-      subject: mail.subject,
-      html: mail.html,
-      text: mail.text,
-    });
+    await sendFounderMail({ to, subject: mail.subject, html: mail.html, text: mail.text, bcc: true });
     console.log(`[welcome-email] sent for ${shop.shopDomain}`);
   } catch (e) {
     console.error(`[welcome-email] failed for ${shop.shopDomain}:`, e);

@@ -29,7 +29,7 @@ export default function Privacy() {
           <tr><th>Whose</th><th>Data</th><th>Why</th></tr>
         </thead>
         <tbody>
-          <tr><td>Merchant</td><td>Store domain, Shopify access token, plan, timezone, settings, team members' names, emails and working hours, services and prices</td><td>To operate the app and bill through Shopify</td></tr>
+          <tr><td>Merchant</td><td>Store domain, the store owner's name and email (from Shopify, used to contact you about the app), Shopify access token, plan, timezone, settings, team members' names, emails and working hours, services and prices</td><td>To operate the app and bill through Shopify</td></tr>
           <tr><td>Customer</td><td>Name, email, phone number (optional), the booking (service, time, quantity, price, payment status), answers to the merchant's booking questions, notes</td><td>To make, change, remind about and cancel bookings</td></tr>
           <tr><td>Customer</td><td>If the service has a waiver: the signed name, drawn signature image, the text signed, time, IP address and browser type</td><td>To keep a record of the signed waiver for the merchant</td></tr>
           <tr><td>Customer</td><td>If the merchant switches on the phone receptionist: caller phone number and a transcript of the call</td><td>To take bookings by phone and show the merchant what was said</td></tr>
@@ -50,7 +50,7 @@ export default function Privacy() {
       <h2>Storage, security and retention</h2>
       <ul>
         <li>Data is stored in an encrypted database. Merchant-provided secrets (email, SMS, calendar, CRM and webhook keys) are additionally encrypted with AES-256-GCM, and public booking endpoints are rate limited.</li>
-        <li>Booking data is kept while the app is installed. When a merchant uninstalls, their connections and keys are deleted immediately, and Shopify's shop-erasure request (about 48 hours later) deletes all of the store's data.</li>
+        <li>Booking data is kept while the app is installed. When a merchant uninstalls, their connections and keys are deleted immediately, we send one email asking why (your answer is kept without your name, email or store), and Shopify's shop-erasure request (about 48 hours later) deletes all of the store's data.</li>
         <li>When Shopify forwards a customer erasure request, we delete that customer's contact record, waiver signatures, call transcripts, waitlist entries and message logs, and anonymise their bookings.</li>
       </ul>
 

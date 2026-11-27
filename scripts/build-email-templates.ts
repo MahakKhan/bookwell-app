@@ -3,7 +3,7 @@
 // Open a file in Chrome, Ctrl+A, Ctrl+C, then paste into a Gmail / Outlook
 // compose window and replace the {{placeholders}}.
 import { mkdirSync, writeFileSync } from "node:fs";
-import { feedbackEmail, nudgeEmail, welcomeEmail, type EmailInput } from "../app/models/email-templates";
+import { feedbackEmail, nudgeEmail, uninstallEmail, welcomeEmail, type EmailInput } from "../app/models/email-templates";
 
 const base = process.env.SHOPIFY_APP_URL || "https://bookwell-app.onrender.com";
 const input: EmailInput = {
@@ -20,6 +20,8 @@ const out: [string, ReturnType<typeof welcomeEmail>][] = [
   ["1-welcome", welcomeEmail(input)],
   ["2-setup-nudge", nudgeEmail(input)],
   ["3-feedback", feedbackEmail(input)],
+  // Sent automatically on uninstall; this copy is for reference (the links use a placeholder token).
+  ["4-uninstall-AUTOMATIC", uninstallEmail({ ...input, token: "TOKEN" })],
 ];
 for (const [name, mail] of out) {
   writeFileSync(`email-templates/${name}.html`, mail.html);

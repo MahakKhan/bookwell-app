@@ -2,9 +2,10 @@ import type { ActionFunctionArgs } from "@remix-run/node";
 import { authenticate } from "../shopify.server";
 import prisma from "../db.server";
 import { invalidateShop } from "../models/shop.server";
+import { sendExitEmail } from "../models/exit-feedback.server";
 
 export async function action({ request }: ActionFunctionArgs) {
-  const { shop } = await authenticate.webhook(request);
+  const { shop, payload } = await authenticate.webhook(request);
 
   // Always clear sessions (the webhook can arrive after they're gone, which
   // is why we don't gate on `session`). Booking data is kept so a
@@ -46,5 +47,9 @@ export async function action({ request }: ActionFunctionArgs) {
 
   await prisma.externalBusy.deleteMany({ where: { shop: { shopDomain: shop } } });
   invalidateShop(shop);
+
+  // Ask why they left (one email). Not awaited: Shopify expects a fast 200,
+  // and a mail problem must never fail the webhook.
+  void sendExitEmail(shop, payload as Parameters<typeof sendExitEmail>[1]).catch((e) => console.error("[exit-email]", e));
   return new Response();
 }

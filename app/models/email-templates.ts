@@ -66,7 +66,7 @@ function callout(html: string) {
 <td style="background:#f4f4ff;border-left:4px solid ${BRAND};border-radius:6px;padding:14px 16px;font-family:${FONT};font-size:15px;line-height:1.55;color:${INK};">${html}</td></tr></table>`;
 }
 
-function layout(i: EmailInput, preheader: string, body: string, opts: { hero: boolean }) {
+function layout(i: EmailInput, preheader: string, body: string, opts: { hero: boolean; reason?: string }) {
   const base = i.assetBase.replace(/\/$/, "");
   const hero = opts.hero
     ? `<tr><td style="padding:0;"><a href="${esc(i.appUrl)}" target="_blank"><img src="${base}/email/hero.jpg" width="600" alt="Bookwell: take bookings for any service, class or rental from your Shopify store" style="display:block;width:100%;max-width:600px;height:auto;border:0;"></a></td></tr>`
@@ -94,7 +94,7 @@ ${hero}
 <td style="font-family:${FONT};font-size:16px;line-height:1.5;color:${INK};">Talk soon,<br><strong>${safe(i.founderName)}</strong><br><span style="font-size:14px;color:${MUTED};">${safe(i.founderRole ?? "Founder, Bookwell")}</span></td>
 </tr></table></td></tr>
 <tr><td style="padding:20px 32px;background:#f7f7fc;border-top:1px solid #ececf5;font-family:${FONT};font-size:12px;line-height:1.6;color:${MUTED};">
-You're getting this because ${safe(i.shopName || "your store")} installed Bookwell from the Shopify App Store. Just reply to this email and a real person reads it. Prefer no more messages? Reply "stop" and I'll take you off the list.<br>
+${opts.reason ?? `You're getting this because ${safe(i.shopName || "your store")} installed Bookwell from the Shopify App Store. Just reply to this email and a real person reads it. Prefer no more messages? Reply "stop" and I'll take you off the list.`}<br>
 Questions: <a href="mailto:${esc(i.supportEmail)}" style="color:${BRAND_DARK};">${esc(i.supportEmail)}</a>${address}
 </td></tr>
 </table></td></tr></table>
@@ -192,4 +192,61 @@ export function feedbackEmail(i: EmailInput): RenderedEmail {
 export function adminAppUrl(shopDomain: string, path = "app/onboarding") {
   const handle = shopDomain.replace(/\.myshopify\.com$/i, "");
   return `https://admin.shopify.com/store/${encodeURIComponent(handle)}/apps/bookwell/${path}`;
+}
+
+// ---------------------------------------------------------------------------
+// Uninstall feedback
+
+export const EXIT_REASONS = [
+  { key: "too_hard", label: "Setup was too difficult" },
+  { key: "missing_feature", label: "It's missing a feature I need" },
+  { key: "bug", label: "Something didn't work properly" },
+  { key: "price", label: "The price" },
+  { key: "not_needed", label: "I don't need it any more, or I was just testing" },
+  { key: "other", label: "Something else" },
+] as const;
+export type ExitReasonKey = (typeof EXIT_REASONS)[number]["key"];
+export const isExitReason = (v: unknown): v is ExitReasonKey => EXIT_REASONS.some((r) => r.key === v);
+
+/** Link to the feedback page; ?r= pre-selects a reason but never saves anything by itself. */
+export function feedbackUrl(assetBase: string, token: string, reason?: ExitReasonKey) {
+  return `${assetBase.replace(/\/$/, "")}/feedback/${encodeURIComponent(token)}${reason ? `?r=${reason}` : ""}`;
+}
+
+function reasonButton(href: string, label: string) {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 10px;"><tr>
+<td style="border:1.5px solid #d9d9f3;border-radius:10px;background:#ffffff;"><a href="${esc(href)}" target="_blank" style="display:block;padding:13px 16px;font-family:${FONT};font-size:15px;font-weight:600;color:${BRAND_DARK};text-decoration:none;">${esc(label)} <span style="float:right;color:${BRAND};">&rarr;</span></a></td></tr></table>`;
+}
+
+/** Sent right after an uninstall. `appUrl` is unused; links go to the feedback page for `token`. */
+export function uninstallEmail(i: EmailInput & { token: string }): RenderedEmail {
+  const subject = "Sorry to see you go. What went wrong with Bookwell?";
+  const preheader = "One click tells me why. I read every answer and fix what I can.";
+  const buttons = EXIT_REASONS.map((r) => reasonButton(feedbackUrl(i.assetBase, i.token, r.key), r.label)).join("");
+  const body =
+    paragraph(`Hi ${hello(i)},`) +
+    paragraph(
+      `I saw that Bookwell was removed from <strong>${safe(i.shopName || "your store")}</strong>. I'm ${safe(i.founderName)}, the developer. I won't try to talk you out of it, but I'd really like to know what went wrong so I can fix it.`,
+    ) +
+    paragraph("<strong>What was the main reason?</strong> One click, then you can add a comment if you like:") +
+    `<div style="margin:0 0 18px;">${buttons}</div>` +
+    callout(
+      `<strong>Prefer to reply?</strong><br>Just hit reply to this email. One line is plenty, and I read every reply myself.`,
+    ) +
+    paragraph("Thank you for giving Bookwell a try. Whatever you tell me goes straight into what I build next.");
+  const text =
+    `Hi ${i.firstName?.trim() || "there"},\n\nI saw that Bookwell was removed from ${i.shopName || "your store"}. I'm ${i.founderName}, the developer. I'd really like to know what went wrong so I can fix it.\n\n` +
+    `Tell me why (one click, then an optional comment):\n` +
+    EXIT_REASONS.map((r) => `- ${r.label}: ${feedbackUrl(i.assetBase, i.token, r.key)}`).join("\n") +
+    `\n\nOr just reply to this email. One line is plenty.` +
+    `\n\n--\n${i.founderName}${i.founderRole ? `, ${i.founderRole}` : ""}\n${i.supportEmail}`;
+  return {
+    subject,
+    preheader,
+    html: layout(i, preheader, body, {
+      hero: false,
+      reason: `You're getting this one-time email because Bookwell was uninstalled from ${safe(i.shopName || "your store")}. It won't be followed by marketing. Just reply to this email and a real person reads it.`,
+    }),
+    text,
+  };
 }

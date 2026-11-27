@@ -1,0 +1,19 @@
+Subject: Sorry to see you go. What went wrong with Bookwell?
+
+Hi {{first_name}},
+
+I saw that Bookwell was removed from {{store_name}}. I'm {{your_name}}, the developer. I'd really like to know what went wrong so I can fix it.
+
+Tell me why (one click, then an optional comment):
+- Setup was too difficult: https://bookwell-app.onrender.com/feedback/TOKEN?r=too_hard
+- It's missing a feature I need: https://bookwell-app.onrender.com/feedback/TOKEN?r=missing_feature
+- Something didn't work properly: https://bookwell-app.onrender.com/feedback/TOKEN?r=bug
+- The price: https://bookwell-app.onrender.com/feedback/TOKEN?r=price
+- I don't need it any more, or I was just testing: https://bookwell-app.onrender.com/feedback/TOKEN?r=not_needed
+- Something else: https://bookwell-app.onrender.com/feedback/TOKEN?r=other
+
+Or just reply to this email. One line is plenty.
+
+--
+{{your_name}}
+{{your_email}}

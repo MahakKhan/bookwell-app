@@ -56,6 +56,11 @@ export async function action({ request }: ActionFunctionArgs) {
       // customers, waivers and signatures, call transcripts, logs, packages...).
       await prisma.shop.deleteMany({ where: { shopDomain: shop } });
       await prisma.session.deleteMany({ where: { shop } });
+      // Keep the uninstall answer (it's about the app), drop who it came from.
+      await prisma.uninstallFeedback.updateMany({
+        where: { shopDomain: shop },
+        data: { shopDomain: "redacted", email: null, firstName: null },
+      });
       break;
   }
 
