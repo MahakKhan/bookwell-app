@@ -11,11 +11,42 @@ import nodemailer from "nodemailer";
 //   FOUNDER_REPLY_TO    where replies go (default SUPPORT_EMAIL, then the SMTP user)
 //   FOUNDER_BCC         optional: a copy of every email, so you see them all
 //   POSTAL_ADDRESS      optional: footer address line
+//
+// Hosts that block outgoing SMTP (e.g. Render's Free plan) can send through
+// Brevo's HTTPS API instead: set BREVO_API_KEY (and FOUNDER_FROM, whose address
+// must be a verified sender in Brevo). When BREVO_API_KEY is set it is used and
+// the SMTP variables are not needed.
 
 export const replyTo = () => process.env.FOUNDER_REPLY_TO || process.env.SUPPORT_EMAIL || process.env.FOUNDER_SMTP_USER || "";
 
 export function founderMailConfigured() {
+  if (process.env.BREVO_API_KEY) return Boolean(process.env.FOUNDER_FROM);
   return Boolean(process.env.FOUNDER_SMTP_USER && process.env.FOUNDER_SMTP_PASS && process.env.FOUNDER_FROM);
+}
+
+/** "Name <a@b.com>" or "a@b.com" -> { name?, email } */
+export function parseAddress(raw: string): { name?: string; email: string } {
+  const m = raw.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/);
+  if (m) return { ...(m[1].trim() ? { name: m[1].trim() } : {}), email: m[2].trim() };
+  return { email: raw.trim() };
+}
+
+async function sendViaBrevo(m: { to: string; subject: string; html?: string; text: string; replyTo: string; bcc?: string }) {
+  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: { "api-key": process.env.BREVO_API_KEY!, "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({
+      sender: parseAddress(process.env.FOUNDER_FROM!),
+      to: [{ email: m.to }],
+      ...(m.bcc ? { bcc: [{ email: m.bcc }] } : {}),
+      ...(m.replyTo ? { replyTo: { email: m.replyTo } } : {}),
+      subject: m.subject,
+      ...(m.html ? { htmlContent: m.html } : {}),
+      textContent: m.text,
+    }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) throw new Error(`Brevo ${res.status}: ${(await res.text().catch(() => "")).slice(0, 300)}`);
 }
 
 let transport: nodemailer.Transporter | null = null;
@@ -46,6 +77,16 @@ export function founderIdentity() {
 }
 
 export async function sendFounderMail(m: { to: string; subject: string; html?: string; text: string; replyTo?: string; bcc?: boolean }) {
+  if (process.env.BREVO_API_KEY) {
+    return sendViaBrevo({
+      to: m.to,
+      subject: m.subject,
+      html: m.html,
+      text: m.text,
+      replyTo: m.replyTo || replyTo(),
+      bcc: m.bcc ? process.env.FOUNDER_BCC || undefined : undefined,
+    });
+  }
   await getTransport().sendMail({
     from: process.env.FOUNDER_FROM,
     to: m.to,

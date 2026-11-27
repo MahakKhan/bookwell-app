@@ -79,3 +79,11 @@ describe("uninstall feedback", () => {
     expect(parseFeedbackForm(empty)!.comment).toBeNull();
   });
 });
+
+import { parseAddress } from "../app/models/founder-mail.server";
+describe("parseAddress", () => {
+  it("splits name and address", () => {
+    expect(parseAddress('Mahak from Bookwell <a@b.com>')).toEqual({ name: "Mahak from Bookwell", email: "a@b.com" });
+    expect(parseAddress("a@b.com")).toEqual({ email: "a@b.com" });
+  });
+});

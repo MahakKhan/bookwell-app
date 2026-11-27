@@ -30,6 +30,7 @@ services:
       - { key: LEGAL_NAME, value: Bookwell }
       - { key: SUPPORT_EMAIL, sync: false }
       # Welcome email on install (optional; off until SMTP_USER, SMTP_PASS and FROM are set):
+      - { key: BREVO_API_KEY, sync: false }
       - { key: FOUNDER_SMTP_USER, sync: false }
       - { key: FOUNDER_SMTP_PASS, sync: false }
       - { key: FOUNDER_FROM, sync: false }
