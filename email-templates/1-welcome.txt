@@ -14,7 +14,8 @@ Get your first booking in about 10 minutes 🚀
 
 Open the setup guide: {{app_link}}
 
-Want me to do it for you? It's free. Reply "yes" and tell me what you sell.
+Want me to do it for you? It's free.
+Can't get it working? Just reply "yes" or tell me what you sell, and I'll set it up for you in about 4 to 5 minutes. We're available 24/7 and happy to help.
 
 Stuck or missing something? Reply to this email. I read every message.
 
@@ -22,3 +23,5 @@ Stuck or missing something? Reply to this email. I read every message.
 {{your_name}}
 {{your_email}}
 Reply "stop" to get no more messages.
+
+P.S. If something does not work properly, no worries, we'll help you fix it. No need to delete the app right away 🙂

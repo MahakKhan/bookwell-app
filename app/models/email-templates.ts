@@ -66,7 +66,7 @@ function callout(html: string) {
 <td style="background:#f4f4ff;border-left:4px solid ${BRAND};border-radius:6px;padding:14px 16px;font-family:${FONT};font-size:15px;line-height:1.55;color:${INK};">${html}</td></tr></table>`;
 }
 
-function layout(i: EmailInput, preheader: string, body: string, opts: { hero: boolean; reason?: string }) {
+function layout(i: EmailInput, preheader: string, body: string, opts: { hero: boolean; reason?: string; ps?: string }) {
   const base = i.assetBase.replace(/\/$/, "");
   const hero = opts.hero
     ? `<tr><td style="padding:0;"><a href="${esc(i.appUrl)}" target="_blank"><img src="${base}/email/hero.jpg" width="600" alt="Bookwell: take bookings for any service, class or rental from your Shopify store" style="display:block;width:100%;max-width:600px;height:auto;border:0;"></a></td></tr>`
@@ -93,6 +93,7 @@ ${hero}
 <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
 <td style="font-family:${FONT};font-size:16px;line-height:1.5;color:${INK};">Talk soon,<br><strong>${safe(i.founderName)}</strong><br><span style="font-size:14px;color:${MUTED};">${safe(i.founderRole ?? "Founder, Bookwell")}</span></td>
 </tr></table></td></tr>
+${opts.ps ? `<tr><td style="padding:0 32px 28px;font-family:${FONT};font-size:15px;line-height:1.6;color:${INK};"><strong>P.S.</strong> ${opts.ps}</td></tr>` : ""}
 <tr><td style="padding:20px 32px;background:#f7f7fc;border-top:1px solid #ececf5;font-family:${FONT};font-size:12px;line-height:1.6;color:${MUTED};">
 ${opts.reason ?? `You're getting this because ${safe(i.shopName || "your store")} installed Bookwell from the Shopify App Store. Just reply to this email and a real person reads it. Prefer no more messages? Reply "stop" and I'll take you off the list.`}<br>
 Questions: <a href="mailto:${esc(i.supportEmail)}" style="color:${BRAND_DARK};">${esc(i.supportEmail)}</a>${address}
@@ -117,6 +118,8 @@ function infoImage(i: EmailInput) {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 22px;"><tr><td style="padding:0;"><img src="${base}/email/info.png" width="536" alt="Bookwell: ready in 10 minutes, no code needed, free setup help from me, works on any Shopify plan." style="display:block;width:100%;max-width:536px;height:auto;border:0;"></td></tr></table>`;
 }
 
+const WELCOME_PS = "If something does not work properly, no worries, we'll help you fix it. No need to delete the app right away 🙂";
+
 export function welcomeEmail(i: EmailInput): RenderedEmail {
   const subject = "Welcome to Bookwell 🎉 Let's get your first booking";
   const preheader = "4 quick steps, about 10 minutes. I can also set it up for you.";
@@ -136,7 +139,7 @@ export function welcomeEmail(i: EmailInput): RenderedEmail {
     ]) +
     button(i.appUrl, "Open the setup guide") +
     callout(
-      `<strong>Want me to do it for you? It's free 🙌</strong><br>Just reply "yes" and tell me what you sell. I'll set it up for you.`,
+      `<strong>Want me to do it for you? It's free 🙌</strong><br>Can't get it working? Just reply "yes" or tell me what you sell, and I'll set it up for you in about 4 to 5 minutes. We're available 24/7 and happy to help.`,
     ) +
     paragraph("Stuck, or missing something? Reply to this email. I read every message and fix things fast 💬");
   const text =
@@ -160,12 +163,17 @@ export function welcomeEmail(i: EmailInput): RenderedEmail {
     `Open the setup guide: ${i.appUrl}
 
 ` +
-    `Want me to do it for you? It's free. Reply "yes" and tell me what you sell.
+    `Want me to do it for you? It's free.
+` +
+    `Can't get it working? Just reply "yes" or tell me what you sell, and I'll set it up for you in about 4 to 5 minutes. We're available 24/7 and happy to help.
 
 ` +
     `Stuck or missing something? Reply to this email. I read every message.` +
-    textFooter(i);
-  return { subject, preheader, html: layout(i, preheader, body, { hero: false }), text };
+    textFooter(i) +
+    `
+
+P.S. ${WELCOME_PS}`;
+  return { subject, preheader, html: layout(i, preheader, body, { hero: false, ps: WELCOME_PS }), text };
 }
 
 export function nudgeEmail(i: EmailInput): RenderedEmail {
