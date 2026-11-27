@@ -7,6 +7,7 @@ import {
   syncAllPendingPayments,
   weeklyBillingReconciliation,
 } from "../models/jobs.server";
+import { sendFollowUps } from "../models/followup-email.server";
 
 // Optional external trigger for the background jobs (they also run in-process
 // every few minutes, see jobs.server.ts). Useful when the server sleeps
@@ -39,5 +40,6 @@ async function handle(request: Request) {
   const reminders = await sendDueReminders();
   await cancelBookingsForCancelledOrders();
   const reconciled = await weeklyBillingReconciliation();
-  return json({ ...reminders, paymentShops: payments, reconciled });
+  const followUps = await sendFollowUps().catch(() => ({ nudges: 0, feedback: 0 }));
+  return json({ ...reminders, paymentShops: payments, reconciled, followUps });
 }

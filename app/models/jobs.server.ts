@@ -9,6 +9,7 @@ import { runRenewals, syncSubscriptionContracts } from "./subscriptions.server";
 import { syncGoogleBusy } from "./calendar.server";
 import { syncOutlookBusy } from "./microsoft.server";
 import { purgeOldAccessLogs } from "./accessLog.server";
+import { sendFollowUps } from "./followup-email.server";
 
 // Background work. Runs in-process (started once from entry.server.tsx) so a
 // single server needs no external scheduler, and is also exposed through
@@ -168,6 +169,7 @@ export function startBackgroundJobs() {
   every(15 * 60_000, sendDueReminders);
   every(30 * 60_000, cancelBookingsForCancelledOrders);
   every(6 * 60 * 60_000, weeklyBillingReconciliation);
+  every(3 * 60 * 60_000, sendFollowUps);
   every(5 * 60_000, syncAllGoogleBusy);
   every(10 * 60_000, syncAllSubscriptions);
   every(24 * 60 * 60_000, async () => {

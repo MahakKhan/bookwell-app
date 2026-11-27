@@ -10,7 +10,7 @@ import { founderIdentity, founderMailConfigured, sendFounderMail } from "./found
 
 type Admin = { graphql: (q: string, opts?: { variables?: Record<string, unknown> }) => Promise<Response> };
 
-async function readOwner(admin: Admin) {
+export async function readOwner(admin: Admin) {
   // shopOwnerName is a nice-to-have; if Shopify rejects it, retry without so
   // the email still goes out.
   for (const fields of ["name email contactEmail shopOwnerName", "name email contactEmail"]) {
@@ -25,6 +25,19 @@ async function readOwner(admin: Admin) {
     }
   }
   return null;
+}
+
+export function ownerEmailInput(
+  owner: { name?: string; shopOwnerName?: string } | null,
+  shopDomain: string,
+): EmailInput {
+  const first = owner?.shopOwnerName?.trim().split(/\s+/)[0];
+  return {
+    firstName: first && /^[\p{L}'’-]{2,30}$/u.test(first) ? first : null,
+    shopName: owner?.name || shopDomain,
+    appUrl: adminAppUrl(shopDomain),
+    ...founderIdentity(),
+  };
 }
 
 /**
@@ -45,13 +58,7 @@ export async function sendWelcomeOnce(admin: Admin, shop: Shop) {
     const to = owner?.email || owner?.contactEmail;
     if (!to) throw new Error("no owner email on the shop");
 
-    const first = owner?.shopOwnerName?.trim().split(/\s+/)[0];
-    const input: EmailInput = {
-      firstName: first && /^[\p{L}'’-]{2,30}$/u.test(first) ? first : null,
-      shopName: owner?.name || shop.shopDomain,
-      appUrl: adminAppUrl(shop.shopDomain),
-      ...founderIdentity(),
-    };
+    const input = ownerEmailInput(owner, shop.shopDomain);
     const mail = welcomeEmail(input);
     await sendFounderMail({ to, subject: mail.subject, html: mail.html, text: mail.text, bcc: true });
     console.log(`[welcome-email] sent for ${shop.shopDomain}`);

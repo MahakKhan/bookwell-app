@@ -38,6 +38,8 @@ model Shop {
   usageAlertCycle String? // cycle we already emailed a limit warning for
   onboardingDoneAt DateTime? // setup guide finished or dismissed
   welcomeEmailSentAt DateTime? // founder welcome email, sent once per store
+  nudgeEmailSentAt   DateTime? // "stuck on setup?" follow-up, sent once
+  feedbackEmailSentAt DateTime? // "quick question" follow-up, sent once
   timezone       String   @default("UTC")
   locale         String   @default("en")
   currency       String   @default("USD")
