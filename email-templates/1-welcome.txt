@@ -1,0 +1,22 @@
+Subject: Welcome to Bookwell: your store can take bookings in about 10 minutes
+
+Hi {{first_name}},
+
+Thank you for installing Bookwell on {{store_name}}. I'm {{your_name}}, the developer.
+
+Fastest route to your first booking (about 10 minutes):
+1. Add your first service
+2. Set when you're available
+3. Add the Bookwell booking block to your product page (theme editor)
+4. Make a test booking
+
+Open the setup guide: {{app_link}}
+
+Want me to set it up for you, free? Reply "yes" and a good time.
+
+If anything is confusing or missing, reply to this email. I read every reply.
+
+--
+{{your_name}}
+{{your_email}}
+Reply "stop" to get no more messages.

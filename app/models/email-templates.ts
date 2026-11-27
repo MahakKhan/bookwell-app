@@ -1,0 +1,195 @@
+// Founder-to-merchant emails (welcome, setup nudge, feedback check-in).
+//
+// Pure functions with no server imports, so the same code renders the live
+// welcome email, the unit tests and the copy-paste files in email-templates/.
+// Markup follows what survives Gmail / Outlook / Apple Mail: nested tables,
+// inline styles only, a 600px column, a "bulletproof" button, alt text on
+// every image and a hidden preheader line.
+
+export type EmailInput = {
+  /** Recipient's first name; falls back to "there". */
+  firstName?: string | null;
+  shopName?: string | null;
+  /** Where the primary button goes (the app inside the merchant's admin). */
+  appUrl: string;
+  /** Public base URL that serves /email/hero.jpg and /email/logo.png. */
+  assetBase: string;
+  founderName: string;
+  founderRole?: string;
+  supportEmail: string;
+  /** Postal address line for the footer (CAN-SPAM). Optional. */
+  address?: string;
+};
+
+export type RenderedEmail = { subject: string; preheader: string; html: string; text: string };
+
+const BRAND = "#4b4bc8";
+const BRAND_DARK = "#3a3aa8";
+const INK = "#1b1b3a";
+const MUTED = "#6b6b86";
+const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+
+export function esc(s: string) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/** Placeholders like {{first_name}} must survive untouched in the manual copies. */
+const isPlaceholder = (s: string) => /^\{\{[a-z_]+\}\}$/.test(s);
+const safe = (s: string) => (isPlaceholder(s) ? s : esc(s));
+
+function paragraph(html: string) {
+  return `<p style="margin:0 0 16px;font-family:${FONT};font-size:16px;line-height:1.6;color:${INK};">${html}</p>`;
+}
+
+function button(href: string, label: string) {
+  // Table + padding on the <a>: renders as a real button in Outlook too.
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;"><tr>
+<td align="center" bgcolor="${BRAND}" style="border-radius:10px;">
+<a href="${esc(href)}" target="_blank" style="display:inline-block;padding:14px 28px;font-family:${FONT};font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:10px;background:${BRAND};">${esc(label)}</a>
+</td></tr></table>`;
+}
+
+function steps(items: { title: string; body: string }[]) {
+  const rows = items
+    .map(
+      (it, i) => `<tr>
+<td width="40" valign="top" style="padding:0 0 14px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" valign="middle" width="28" height="28" style="width:28px;height:28px;border-radius:14px;background:#ececff;font-family:${FONT};font-size:14px;font-weight:700;color:${BRAND};">${i + 1}</td></tr></table></td>
+<td valign="top" style="padding:0 0 14px;font-family:${FONT};font-size:15px;line-height:1.5;color:${INK};"><strong>${it.title}</strong><br><span style="color:${MUTED};">${it.body}</span></td>
+</tr>`,
+    )
+    .join("");
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 12px;">${rows}</table>`;
+}
+
+function callout(html: string) {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 20px;"><tr>
+<td style="background:#f4f4ff;border-left:4px solid ${BRAND};border-radius:6px;padding:14px 16px;font-family:${FONT};font-size:15px;line-height:1.55;color:${INK};">${html}</td></tr></table>`;
+}
+
+function layout(i: EmailInput, preheader: string, body: string, opts: { hero: boolean }) {
+  const base = i.assetBase.replace(/\/$/, "");
+  const hero = opts.hero
+    ? `<tr><td style="padding:0;"><a href="${esc(i.appUrl)}" target="_blank"><img src="${base}/email/hero.jpg" width="600" alt="Bookwell: take bookings for any service, class or rental from your Shopify store" style="display:block;width:100%;max-width:600px;height:auto;border:0;"></a></td></tr>`
+    : "";
+  const address = i.address ? `<br>${esc(i.address)}` : "";
+  return `<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">
+<title>Bookwell</title>
+</head>
+<body style="margin:0;padding:0;background:#f1f1f9;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f1f1f9;font-size:1px;line-height:1px;">${safe(preheader)}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f1f1f9;"><tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;">
+<tr><td style="padding:20px 32px;background:${BRAND};">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td valign="middle" style="padding-right:12px;"><img src="${base}/email/logo.png" width="36" height="36" alt="" style="display:block;border:0;border-radius:8px;"></td>
+<td valign="middle" style="font-family:${FONT};font-size:20px;font-weight:700;color:#ffffff;letter-spacing:-0.2px;">Bookwell</td>
+</tr></table></td></tr>
+${hero}
+<tr><td style="padding:32px 32px 8px;">${body}</td></tr>
+<tr><td style="padding:0 32px 32px;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td style="font-family:${FONT};font-size:16px;line-height:1.5;color:${INK};">Talk soon,<br><strong>${safe(i.founderName)}</strong><br><span style="font-size:14px;color:${MUTED};">${safe(i.founderRole ?? "Founder, Bookwell")}</span></td>
+</tr></table></td></tr>
+<tr><td style="padding:20px 32px;background:#f7f7fc;border-top:1px solid #ececf5;font-family:${FONT};font-size:12px;line-height:1.6;color:${MUTED};">
+You're getting this because ${safe(i.shopName || "your store")} installed Bookwell from the Shopify App Store. Just reply to this email and a real person reads it. Prefer no more messages? Reply "stop" and I'll take you off the list.<br>
+Questions: <a href="mailto:${esc(i.supportEmail)}" style="color:${BRAND_DARK};">${esc(i.supportEmail)}</a>${address}
+</td></tr>
+</table></td></tr></table>
+</body></html>`;
+}
+
+function textFooter(i: EmailInput) {
+  return `\n\n--\n${i.founderName}${i.founderRole ? `, ${i.founderRole}` : ""}\n${i.supportEmail}\nReply "stop" to get no more messages.`;
+}
+
+function hello(i: EmailInput) {
+  return safe(i.firstName?.trim() || "there");
+}
+
+// ---------------------------------------------------------------------------
+
+export function welcomeEmail(i: EmailInput): RenderedEmail {
+  const subject = "Welcome to Bookwell: your store can take bookings in about 10 minutes";
+  const preheader = "Four quick steps to your first booking. I'll set it up for you if you'd like.";
+  const body =
+    paragraph(`Hi ${hello(i)},`) +
+    paragraph(
+      `Thank you for installing Bookwell on <strong>${safe(i.shopName || "your store")}</strong>. I'm ${safe(i.founderName)}, the developer, and I'm glad you're one of the first stores to try it.`,
+    ) +
+    paragraph("Most stores are taking their first booking within 10 minutes. This is the fastest route:") +
+    steps([
+      { title: "Add your first service", body: "Pick a product, then choose appointment, class, rental or multi-day stay." },
+      { title: "Set when you're available", body: "Opening hours, staff, capacity and any breaks or holidays." },
+      { title: "Show the calendar on your product page", body: "In the theme editor, add the Bookwell booking block. No code needed." },
+      { title: "Make a test booking", body: "Book it yourself once to see exactly what your customers see." },
+    ]) +
+    button(i.appUrl, "Open the Bookwell setup guide") +
+    callout(
+      `<strong>Want me to set it up for you? It's free.</strong><br>Reply with "yes" and a good time, or tell me what your store sells and I'll configure it for you. It takes me about 10 minutes.`,
+    ) +
+    paragraph("If anything is confusing, or something you need is missing, just reply to this email. I read every reply and I fix things quickly.");
+  const text =
+    `Hi ${i.firstName?.trim() || "there"},\n\n` +
+    `Thank you for installing Bookwell on ${i.shopName || "your store"}. I'm ${i.founderName}, the developer.\n\n` +
+    `Fastest route to your first booking (about 10 minutes):\n` +
+    `1. Add your first service\n2. Set when you're available\n3. Add the Bookwell booking block to your product page (theme editor)\n4. Make a test booking\n\n` +
+    `Open the setup guide: ${i.appUrl}\n\n` +
+    `Want me to set it up for you, free? Reply "yes" and a good time.\n\n` +
+    `If anything is confusing or missing, reply to this email. I read every reply.` +
+    textFooter(i);
+  return { subject, preheader, html: layout(i, preheader, body, { hero: true }), text };
+}
+
+export function nudgeEmail(i: EmailInput): RenderedEmail {
+  const subject = "Stuck on Bookwell setup? I'll do it for you";
+  const preheader = "Free 10-minute setup, or tell me what's confusing.";
+  const body =
+    paragraph(`Hi ${hello(i)},`) +
+    paragraph(
+      `I noticed Bookwell isn't fully set up on <strong>${safe(i.shopName || "your store")}</strong> yet. That's usually because setup takes longer than it should, and that's on me, not you.`,
+    ) +
+    callout(
+      `<strong>Let me do it for you.</strong><br>Reply with "yes" and I'll add your services, availability and the booking calendar, free, usually within a day.`,
+    ) +
+    paragraph("Or, if you'd rather finish it yourself, the setup guide shows exactly what's left:") +
+    button(i.appUrl, "Continue setup") +
+    paragraph("And if Bookwell isn't right for your store, a one-line reply telling me why helps me improve it.");
+  const text =
+    `Hi ${i.firstName?.trim() || "there"},\n\nBookwell isn't fully set up on ${i.shopName || "your store"} yet.\n\n` +
+    `Reply "yes" and I'll set it up for you, free, usually within a day. Or continue here: ${i.appUrl}\n\n` +
+    `If it isn't right for your store, a one-line reply telling me why helps a lot.` +
+    textFooter(i);
+  return { subject, preheader, html: layout(i, preheader, body, { hero: false }), text };
+}
+
+export function feedbackEmail(i: EmailInput): RenderedEmail {
+  const subject = "Quick question about Bookwell";
+  const preheader = "Three questions, one-line answers are fine.";
+  const body =
+    paragraph(`Hi ${hello(i)},`) +
+    paragraph(
+      `You've had Bookwell on <strong>${safe(i.shopName || "your store")}</strong> for a little while now, so I'd love your honest view. Three quick questions, and one line each is plenty:`,
+    ) +
+    steps([
+      { title: "What made you try Bookwell?", body: "What problem were you hoping to solve?" },
+      { title: "What was confusing or missing?", body: "Anything that slowed you down or didn't work." },
+      { title: "What one thing would make it more useful?", body: "I build the most-requested items first." },
+    ]) +
+    paragraph("Just hit reply. I'm happy to jump on a 15-minute call instead if that's easier.") +
+    button(`mailto:${i.supportEmail}?subject=Bookwell%20feedback`, "Reply with feedback");
+  const text =
+    `Hi ${i.firstName?.trim() || "there"},\n\nYou've had Bookwell on ${i.shopName || "your store"} for a little while. Three quick questions:\n\n` +
+    `1. What made you try Bookwell?\n2. What was confusing or missing?\n3. What one thing would make it more useful?\n\n` +
+    `Just reply. One line each is plenty.` +
+    textFooter(i);
+  return { subject, preheader, html: layout(i, preheader, body, { hero: false }), text };
+}
+
+/** "mystore" from "mystore.myshopify.com" -> deep link into the app inside the Shopify admin. */
+export function adminAppUrl(shopDomain: string, path = "app/onboarding") {
+  const handle = shopDomain.replace(/\.myshopify\.com$/i, "");
+  return `https://admin.shopify.com/store/${encodeURIComponent(handle)}/apps/bookwell/${path}`;
+}

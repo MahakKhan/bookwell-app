@@ -1,5 +1,6 @@
 import type { Shop } from "@prisma/client";
 import prisma from "../db.server";
+import { sendWelcomeOnce } from "./welcome-email.server";
 
 // Every admin request needs the Shop row, often twice (layout + page), and
 // each database round trip is expensive. Cache it briefly per process and
@@ -43,6 +44,10 @@ export async function syncShopFromShopify(
   const shop = await getShop(shopDomain);
   if (storeChecked.has(shopDomain)) return shop;
   storeChecked.add(shopDomain);
+  // First time this store opens the app: send the founder welcome email. Not
+  // awaited, so it can never slow down or break the page; it no-ops unless the
+  // FOUNDER_* env vars are set and the store hasn't been emailed before.
+  if (!shop.welcomeEmailSentAt) void sendWelcomeOnce(admin, shop).catch(() => {});
   try {
     const res = await admin.graphql(`#graphql
       query { shop { ianaTimezone currencyCode } }`);

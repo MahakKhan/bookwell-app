@@ -37,6 +37,7 @@ model Shop {
   trialUsed      Boolean  @default(false)
   usageAlertCycle String? // cycle we already emailed a limit warning for
   onboardingDoneAt DateTime? // setup guide finished or dismissed
+  welcomeEmailSentAt DateTime? // founder welcome email, sent once per store
   timezone       String   @default("UTC")
   locale         String   @default("en")
   currency       String   @default("USD")

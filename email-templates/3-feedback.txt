@@ -1,0 +1,16 @@
+Subject: Quick question about Bookwell
+
+Hi {{first_name}},
+
+You've had Bookwell on {{store_name}} for a little while. Three quick questions:
+
+1. What made you try Bookwell?
+2. What was confusing or missing?
+3. What one thing would make it more useful?
+
+Just reply. One line each is plenty.
+
+--
+{{your_name}}
+{{your_email}}
+Reply "stop" to get no more messages.

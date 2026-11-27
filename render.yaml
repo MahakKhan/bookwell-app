@@ -29,6 +29,14 @@ services:
       - { key: BILLING_LIVE, value: "false" }
       - { key: LEGAL_NAME, value: Bookwell }
       - { key: SUPPORT_EMAIL, sync: false }
+      # Welcome email on install (optional; off until SMTP_USER, SMTP_PASS and FROM are set):
+      - { key: FOUNDER_SMTP_USER, sync: false }
+      - { key: FOUNDER_SMTP_PASS, sync: false }
+      - { key: FOUNDER_FROM, sync: false }
+      - { key: FOUNDER_NAME, sync: false }
+      - { key: FOUNDER_REPLY_TO, sync: false }
+      - { key: FOUNDER_BCC, sync: false }
+      - { key: POSTAL_ADDRESS, sync: false }
       # Optional integrations (leave blank to hide the feature):
       - { key: ANTHROPIC_API_KEY, sync: false }
       - { key: GOOGLE_CLIENT_ID, sync: false }

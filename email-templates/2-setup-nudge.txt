@@ -1,0 +1,14 @@
+Subject: Stuck on Bookwell setup? I'll do it for you
+
+Hi {{first_name}},
+
+Bookwell isn't fully set up on {{store_name}} yet.
+
+Reply "yes" and I'll set it up for you, free, usually within a day. Or continue here: {{app_link}}
+
+If it isn't right for your store, a one-line reply telling me why helps a lot.
+
+--
+{{your_name}}
+{{your_email}}
+Reply "stop" to get no more messages.
