@@ -111,36 +111,61 @@ function hello(i: EmailInput) {
 
 // ---------------------------------------------------------------------------
 
+/** Small info strip shown in the middle of the welcome email. */
+function infoImage(i: EmailInput) {
+  const base = i.assetBase.replace(/\/$/, "");
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 22px;"><tr><td style="padding:0;"><img src="${base}/email/info.png" width="536" alt="Bookwell: ready in 10 minutes, no code needed, free setup help from me, works on any Shopify plan." style="display:block;width:100%;max-width:536px;height:auto;border:0;"></td></tr></table>`;
+}
+
 export function welcomeEmail(i: EmailInput): RenderedEmail {
-  const subject = "Welcome to Bookwell: your store can take bookings in about 10 minutes";
-  const preheader = "Four quick steps to your first booking. I'll set it up for you if you'd like.";
+  const subject = "Welcome to Bookwell 🎉 Let's get your first booking";
+  const preheader = "4 quick steps, about 10 minutes. I can also set it up for you.";
   const body =
-    paragraph(`Hi ${hello(i)},`) +
+    paragraph(`Hi ${i.firstName?.trim() ? hello(i) : "there"} 👋`) +
+    paragraph(`I'm ${safe(i.founderName)}, the founder of Bookwell.`) +
     paragraph(
-      `Thank you for installing Bookwell on <strong>${safe(i.shopName || "your store")}</strong>. I'm ${safe(i.founderName)}, the developer, and I'm glad you're one of the first stores to try it.`,
+      `Congrats on installing Bookwell on <strong>${safe(i.shopName || "your store")}</strong> 🎉 Your customers can now book services, classes and rentals right from your store.`,
     ) +
-    paragraph("Most stores are taking their first booking within 10 minutes. This is the fastest route:") +
+    infoImage(i) +
+    paragraph("Here's how to get your first booking in about 10 minutes 🚀") +
     steps([
-      { title: "Add your first service", body: "Pick a product, then choose appointment, class, rental or multi-day stay." },
-      { title: "Set when you're available", body: "Opening hours, staff, capacity and any breaks or holidays." },
-      { title: "Show the calendar on your product page", body: "In the theme editor, add the Bookwell booking block. No code needed." },
-      { title: "Make a test booking", body: "Book it yourself once to see exactly what your customers see." },
+      { title: "Add a service", body: "Pick a product and tell Bookwell what you offer." },
+      { title: "Set your hours", body: "Choose the days and times you're open." },
+      { title: "Show it on your store", body: "Switch on the Bookwell block in your theme. No code." },
+      { title: "Try a test booking", body: "Book it yourself to see what your customers see." },
     ]) +
-    button(i.appUrl, "Open the Bookwell setup guide") +
+    button(i.appUrl, "Open the setup guide") +
     callout(
-      `<strong>Want me to set it up for you? It's free.</strong><br>Reply with "yes" and a good time, or tell me what your store sells and I'll configure it for you. It takes me about 10 minutes.`,
+      `<strong>Want me to do it for you? It's free 🙌</strong><br>Just reply "yes" and tell me what you sell. I'll set it up for you.`,
     ) +
-    paragraph("If anything is confusing, or something you need is missing, just reply to this email. I read every reply and I fix things quickly.");
+    paragraph("Stuck, or missing something? Reply to this email. I read every message and fix things fast 💬");
   const text =
-    `Hi ${i.firstName?.trim() || "there"},\n\n` +
-    `Thank you for installing Bookwell on ${i.shopName || "your store"}. I'm ${i.founderName}, the developer.\n\n` +
-    `Fastest route to your first booking (about 10 minutes):\n` +
-    `1. Add your first service\n2. Set when you're available\n3. Add the Bookwell booking block to your product page (theme editor)\n4. Make a test booking\n\n` +
-    `Open the setup guide: ${i.appUrl}\n\n` +
-    `Want me to set it up for you, free? Reply "yes" and a good time.\n\n` +
-    `If anything is confusing or missing, reply to this email. I read every reply.` +
+    `Hi ${i.firstName?.trim() || "there"} 👋
+
+` +
+    `I'm ${i.founderName}, the founder of Bookwell.
+
+` +
+    `Congrats on installing Bookwell on ${i.shopName || "your store"} 🎉 Your customers can now book services, classes and rentals right from your store.
+
+` +
+    `Get your first booking in about 10 minutes 🚀
+` +
+    `1. Add a service
+2. Set your hours
+3. Show it on your store (switch on the Bookwell block in your theme)
+4. Try a test booking
+
+` +
+    `Open the setup guide: ${i.appUrl}
+
+` +
+    `Want me to do it for you? It's free. Reply "yes" and tell me what you sell.
+
+` +
+    `Stuck or missing something? Reply to this email. I read every message.` +
     textFooter(i);
-  return { subject, preheader, html: layout(i, preheader, body, { hero: true }), text };
+  return { subject, preheader, html: layout(i, preheader, body, { hero: false }), text };
 }
 
 export function nudgeEmail(i: EmailInput): RenderedEmail {

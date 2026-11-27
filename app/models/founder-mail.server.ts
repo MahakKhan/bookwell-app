@@ -8,7 +8,7 @@ import nodemailer from "nodemailer";
 //   FOUNDER_FROM        e.g.  Mahak from Bookwell <bookwellapp.support@gmail.com>
 //   FOUNDER_SMTP_HOST   default smtp.gmail.com   (FOUNDER_SMTP_PORT default 465)
 //   FOUNDER_NAME        signature name (default "the Bookwell team")
-//   FOUNDER_REPLY_TO    where replies go (default SUPPORT_EMAIL, then the SMTP user)
+//   FOUNDER_REPLY_TO    where replies go (default: the address in FOUNDER_FROM)
 //   FOUNDER_BCC         optional: a copy of every email, so you see them all
 //   POSTAL_ADDRESS      optional: footer address line
 //
@@ -17,7 +17,14 @@ import nodemailer from "nodemailer";
 // must be a verified sender in Brevo). When BREVO_API_KEY is set it is used and
 // the SMTP variables are not needed.
 
-export const replyTo = () => process.env.FOUNDER_REPLY_TO || process.env.SUPPORT_EMAIL || process.env.FOUNDER_SMTP_USER || "";
+// Replies and the "Questions:" footer use the sending mailbox (the address in
+// FOUNDER_FROM) unless FOUNDER_REPLY_TO says otherwise.
+export const replyTo = () =>
+  process.env.FOUNDER_REPLY_TO ||
+  (process.env.FOUNDER_FROM ? parseAddress(process.env.FOUNDER_FROM).email : "") ||
+  process.env.FOUNDER_SMTP_USER ||
+  process.env.SUPPORT_EMAIL ||
+  "";
 
 export function founderMailConfigured() {
   if (process.env.BREVO_API_KEY) return Boolean(process.env.FOUNDER_FROM);

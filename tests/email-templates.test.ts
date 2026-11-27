@@ -19,9 +19,9 @@ describe("founder emails", () => {
     const m = welcomeEmail(base);
     expect(m.html).toContain("Sam's &lt;Studio&gt;");
     expect(m.html).not.toContain("<Studio>");
-    expect(m.html).toContain('src="https://bookwell-app.onrender.com/email/hero.jpg"');
+    expect(m.html).toContain('src="https://bookwell-app.onrender.com/email/info.png"');
     expect(m.html).toContain('src="https://bookwell-app.onrender.com/email/logo.png"');
-    expect(m.html).toMatch(/alt="Bookwell: take bookings/);
+    expect(m.html).toMatch(/alt="Bookwell: ready in 10 minutes/);
   });
 
   it("has a plain-text twin and an unsubscribe line", () => {
@@ -33,9 +33,9 @@ describe("founder emails", () => {
   });
 
   it("falls back to 'there' with no first name and keeps {{placeholders}} intact", () => {
-    expect(welcomeEmail({ ...base, firstName: null }).html).toContain("Hi there,");
+    expect(welcomeEmail({ ...base, firstName: null }).html).toContain("Hi there 👋");
     const ph = welcomeEmail({ ...base, firstName: "{{first_name}}", founderName: "{{your_name}}" });
-    expect(ph.html).toContain("Hi {{first_name}},");
+    expect(ph.html).toContain("Hi {{first_name}} 👋");
     expect(ph.html).toContain("{{your_name}}");
   });
 });

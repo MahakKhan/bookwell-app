@@ -1,20 +1,22 @@
-Subject: Welcome to Bookwell: your store can take bookings in about 10 minutes
+Subject: Welcome to Bookwell 🎉 Let's get your first booking
 
-Hi {{first_name}},
+Hi {{first_name}} 👋
 
-Thank you for installing Bookwell on {{store_name}}. I'm {{your_name}}, the developer.
+I'm {{your_name}}, the founder of Bookwell.
 
-Fastest route to your first booking (about 10 minutes):
-1. Add your first service
-2. Set when you're available
-3. Add the Bookwell booking block to your product page (theme editor)
-4. Make a test booking
+Congrats on installing Bookwell on {{store_name}} 🎉 Your customers can now book services, classes and rentals right from your store.
+
+Get your first booking in about 10 minutes 🚀
+1. Add a service
+2. Set your hours
+3. Show it on your store (switch on the Bookwell block in your theme)
+4. Try a test booking
 
 Open the setup guide: {{app_link}}
 
-Want me to set it up for you, free? Reply "yes" and a good time.
+Want me to do it for you? It's free. Reply "yes" and tell me what you sell.
 
-If anything is confusing or missing, reply to this email. I read every reply.
+Stuck or missing something? Reply to this email. I read every message.
 
 --
 {{your_name}}
